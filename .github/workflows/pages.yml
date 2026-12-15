@@ -31,7 +31,7 @@ jobs:
         env:
           VITE_STATIC: 'true'
           # opcional: link do Apps Script (Settings → Secrets and variables → Actions → Variables → SHEETS_URL)
-          VITE_SHEETS_URL: ${{ vars.SHEETS_URL }}
+          VITE_SHEETS_URL: ${{ vars.SHEETS_URL || 'https://script.google.com/macros/s/AKfycbyxabMijMS4bNrw3dI4bY4LYnd38lpK-IvFWQ0zBKEY-IcMESqyrSPYK6anAIdM8gxr/exec' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: client/dist
