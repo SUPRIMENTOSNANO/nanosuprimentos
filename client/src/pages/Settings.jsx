@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Save, DatabaseBackup, UserPlus, Download } from 'lucide-react';
 import Layout from '../components/Layout';
 import { Card, Loading, ErrorBox, Table, Notice, Tabs } from '../components/ui';
-import { useApp, useFetch, api, num, dateTimeBR, isAdmin, download } from '../lib';
+import { useApp, useFetch, api, num, dateTimeBR, isAdmin, download, STATIC } from '../lib';
 
 const LABELS = {
   tolerancia_orcamento: ['Tolerância do orçamento', '% acima do orçado que ainda fica amarelo (planilha: 5%)', true],
@@ -22,7 +22,7 @@ const LABELS = {
 export default function SettingsPage() {
   const { user } = useApp();
   const [tab, setTab] = useState('parametros');
-  const tabs = [['parametros', 'Parâmetros'], ['cadastros', 'Cadastros'], ['senha', 'Minha senha'], ...(isAdmin(user) ? [['usuarios', 'Usuários'], ['backups', 'Backups'], ['auditoria', 'Auditoria']] : [])];
+  const tabs = STATIC ? [['parametros', 'Parâmetros'], ['cadastros', 'Cadastros']] : [['parametros', 'Parâmetros'], ['cadastros', 'Cadastros'], ['senha', 'Minha senha'], ...(isAdmin(user) ? [['usuarios', 'Usuários'], ['backups', 'Backups'], ['auditoria', 'Auditoria']] : [])];
   return (
     <Layout filters={false}>
       <Tabs value={tab} onChange={setTab} tabs={tabs} />
@@ -46,7 +46,7 @@ function Params({ admin }) {
   const save = async () => {
     try { await api('/settings', { method: 'PUT', body: vals }); setMsg({ t: 'ok', m: 'Parâmetros salvos. Alertas recalculados.' }); refreshMeta(); } catch (e) { setMsg({ t: 'error', m: e.message }); }
   };
-  return <Card title="Parâmetros de análise" hint="Percentuais em fração (0,05 = 5%). Alterações recalculam os alertas." right={admin && <button className="btn primary" onClick={save}><Save size={14} /> Salvar</button>}>
+  return <Card title="Parâmetros de análise" hint={`Percentuais em fração (0,05 = 5%). Alterações recalculam os alertas.${STATIC ? ' Na versão Google Sheets ficam salvos neste navegador.' : ''}`} right={admin && <button className="btn primary" onClick={save}><Save size={14} /> Salvar</button>}>
     <ErrorBox error={error} />
     {msg && <Notice type={msg.t}>{msg.m}</Notice>}
     <div className="table-wrap"><table className="t"><tbody>

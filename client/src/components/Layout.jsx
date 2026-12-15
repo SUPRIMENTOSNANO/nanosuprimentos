@@ -3,7 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Building2, Wallet, Layers, Truck, Package, Brain, ListOrdered, Upload, History, Settings, LogOut, Menu, X, FilterX,
 } from 'lucide-react';
-import { useApp, MONTHS, EMPTY_FILTERS } from '../lib';
+import { useApp, MONTHS, EMPTY_FILTERS, STATIC } from '../lib';
 
 const NAV = [
   ['Gestão', [
@@ -16,7 +16,10 @@ const NAV = [
     ['/inteligencia', 'Inteligência de Custos', Brain],
     ['/lancamentos', 'Consulta de Lançamentos', ListOrdered],
   ]],
-  ['Dados', [
+  ['Dados', STATIC ? [
+    ['/importacao', 'Fonte de Dados (Google)', Upload],
+    ['/configuracoes', 'Configurações', Settings],
+  ] : [
     ['/importacao', 'Importação de Dados', Upload],
     ['/historico', 'Histórico de Importações', History],
     ['/configuracoes', 'Configurações', Settings],
@@ -52,8 +55,8 @@ export default function Layout({ children, title, sub, actions, filters = true }
         </nav>
         <div className="sidebar-foot">
           <div style={{ color: '#fff' }}>{user?.name}</div>
-          <div style={{ color: '#8fa6c2' }}>{{ admin: 'Administrador', gestor: 'Gestor', leitor: 'Leitura' }[user?.role]}</div>
-          <button onClick={logout}><LogOut size={14} /> Sair</button>
+          <div style={{ color: '#8fa6c2' }}>{STATIC ? 'Dados da planilha Google' : { admin: 'Administrador', gestor: 'Gestor', leitor: 'Leitura' }[user?.role]}</div>
+          <button onClick={logout}><LogOut size={14} /> {STATIC ? 'Desconectar' : 'Sair'}</button>
         </div>
       </aside>
       <div className="main">

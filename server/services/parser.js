@@ -3,7 +3,7 @@
  * Localiza cabeçalhos pelo nome (não por posição fixa), para tolerar
  * colunas reordenadas ou linhas a mais no topo das abas.
  */
-const { toISODate } = require('../excel');
+const { toISODate } = require('../dates');
 
 const MONTHS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
 
