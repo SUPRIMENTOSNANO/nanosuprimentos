@@ -1,0 +1,14 @@
+node_modules/
+client/dist/
+# dados e planilhas NUNCA vão para o repositório (contêm CNPJs e informações comerciais)
+data/
+*.db
+*.db-wal
+*.db-shm
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+.env
+.env.*
+!.env.example

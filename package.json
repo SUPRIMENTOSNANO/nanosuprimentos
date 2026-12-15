@@ -1,0 +1,40 @@
+{
+  "name": "nanosuprimentos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema de Gestão de Custos, Compras e Orçamento Hoteleiro — Nano Hotéis",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web \"node --watch server/index.js\" \"vite\"",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "create-admin": "node scripts/create-admin.js",
+    "import": "node scripts/import-file.js",
+    "validate": "node scripts/validate-reference.js",
+    "backup": "node scripts/backup.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "cookie-parser": "^1.4.7",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "lucide-react": "^1.92.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.3",
+    "vite": "^8.4.4"
+  }
+}
