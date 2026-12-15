@@ -123,32 +123,45 @@ function parseBase(rows) {
   return result;
 }
 
-/** Divide a aba CADASTROS em blocos pelo título da linha acima do cabeçalho. */
+/**
+ * Divide a aba CADASTROS em blocos. Cada bloco é um trecho contínuo de colunas com cabeçalho
+ * (separado do próximo por uma coluna vazia) e é reconhecido pelas colunas que contém —
+ * não depende dos títulos acima do cabeçalho (que no Google Sheets podem virar fórmula com erro).
+ */
 function parseCadastros(rows) {
   const out = { hotels: [], aliases: [], groups: [], subgroups: [], types: [], units: [], products: [] };
   if (!rows) return out;
   const h = findHeaderRow(rows, ['CODIGO', 'HOTEL', 'ATIVO']);
-  if (h < 1) return out;
-  const titles = rows[h - 1] || [];
+  if (h < 0) return out;
+  const header = (rows[h] || []).map(headerKey);
   const blocks = [];
-  titles.forEach((t, i) => { if (t) blocks.push({ title: headerKey(t), start: i }); });
-  blocks.forEach((b, i) => { b.end = i + 1 < blocks.length ? blocks[i + 1].start : (rows[h] || []).length; });
-  const header = rows[h].map(headerKey);
-  const readBlock = (match) => {
-    const b = blocks.find((x) => x.title.includes(match));
+  let cur = null;
+  for (let c = 0; c <= header.length; c++) {
+    if (header[c]) { if (!cur) { cur = { start: c, cols: {} }; blocks.push(cur); } if (cur.cols[header[c]] === undefined) cur.cols[header[c]] = c; } else cur = null;
+  }
+  const has = (b, ...names) => names.every((n) => b.cols[n] !== undefined);
+  const pick = (pred) => {
+    const b = blocks.find(pred);
     if (!b) return [];
-    const cols = {};
-    for (let c = b.start; c < b.end; c++) if (header[c] && cols[header[c]] === undefined) cols[header[c]] = c;
     const list = [];
     for (let i = h + 1; i < rows.length; i++) {
       const r = rows[i] || [];
       const rec = {};
       let any = false;
-      for (const [k, c] of Object.entries(cols)) { rec[k] = r[c] ?? null; if (rec[k] !== null && rec[k] !== '') any = true; }
+      for (const [k, c] of Object.entries(b.cols)) { rec[k] = r[c] ?? null; if (rec[k] !== null && rec[k] !== '') any = true; }
       if (any) list.push(rec);
     }
     return list;
   };
+  const readBlock = (kind) => pick({
+    HOTEIS: (b) => has(b, 'CODIGO', 'HOTEL', 'ATIVO') && !has(b, 'NOME NA NOTA') && !has(b, 'GRUPO'),
+    'COMO O HOTEL APARECE': (b) => has(b, 'NOME NA NOTA'),
+    GRUPOS: (b) => has(b, 'CODIGO', 'GRUPO') && !has(b, 'CODIGO SUB') && !has(b, 'SUBGRUPO'),
+    SUBGRUPOS: (b) => has(b, 'CODIGO SUB', 'SUBGRUPO'),
+    'TIPOS DE COMPRA': (b) => has(b, 'TIPO COMPRA'),
+    UNIDADES: (b) => has(b, 'SIGLA'),
+    PRODUTOS: (b) => has(b, 'ITEM (COMO VEM NA NOTA)'),
+  }[kind]);
   const active = (v) => headerKey(v || 'SIM') !== 'NAO';
   out.hotels = readBlock('HOTEIS').filter((r) => r.CODIGO && r.HOTEL)
     .map((r) => ({ code: text(r.CODIGO), name: text(r.HOTEL), active: active(r.ATIVO) }));
@@ -157,7 +170,7 @@ function parseCadastros(rows) {
   out.groups = readBlock('GRUPOS').filter((r) => r.CODIGO && r.GRUPO)
     .map((r) => ({ code: text(r.CODIGO), name: text(r.GRUPO), active: active(r.ATIVO) }));
   out.subgroups = readBlock('SUBGRUPOS').filter((r) => r['CODIGO SUB'] && r.SUBGRUPO)
-    .map((r) => ({ code: text(r['CODIGO SUB']), group_code: text(r['COD GRUPO']), group_name: text(r.GRUPO), name: text(r.SUBGRUPO), active: active(r.ATIVO) }));
+    .map((r) => ({ code: text(r['CODIGO SUB']), group_code: text(r['COD GRUPO']) || text(r['CODIGO SUB']).split('-')[0], group_name: text(r.GRUPO), name: text(r.SUBGRUPO), active: active(r.ATIVO) }));
   out.types = readBlock('TIPOS DE COMPRA').filter((r) => r['TIPO COMPRA'])
     .map((r) => ({ name: text(r['TIPO COMPRA']).toUpperCase(), effect: text(r['EFEITO NO CUSTO']).toUpperCase().replace('NAO', 'NÃO'), description: text(r.DESCRICAO), active: active(r.ATIVO) }));
   out.units = readBlock('UNIDADES').filter((r) => r.SIGLA)
