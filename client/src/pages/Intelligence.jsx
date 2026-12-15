@@ -3,7 +3,7 @@ import { RefreshCw } from 'lucide-react';
 import Layout from '../components/Layout';
 import { Card, Loading, ErrorBox, Priority, Notice, Tabs, Table, Kpi } from '../components/ui';
 import { Projection } from './Budget';
-import { useApp, useFetch, api, brl, spct, dateTimeBR, canEdit } from '../lib';
+import { useApp, useFetch, api, brl, spct, dateTimeBR, canEdit, STATIC } from '../lib';
 
 const TYPE_LABEL = {
   orcamento: 'Orçamento', projecao: 'Projeção', crescimento_grupo: 'Grupo em alta', crescimento_subgrupo: 'Subgrupo em alta',
@@ -26,7 +26,8 @@ export default function Intelligence() {
   return (
     <Layout filters={['year']} actions={canEdit(user) && <button className="btn" onClick={recalc} disabled={busy}><RefreshCw size={14} /> Reanalisar dados</button>}>
       <Notice>As análises são calculadas automaticamente a cada importação, a partir dos dados reais. Os alertas apontam <b>variações observadas</b> e o que vale avaliar;
-        não afirmam causas nem garantem economia (diferenças de especificação, qualidade, unidade e condições comerciais precisam ser conferidas).</Notice>
+        não afirmam causas nem garantem economia (diferenças de especificação, qualidade, unidade e condições comerciais precisam ser conferidas).
+        {STATIC && ' O status de tratamento (Novo / Em análise / Resolvido) fica salvo neste navegador.'}</Notice>
       <div className="kpis">
         <Kpi label="Prioridade alta" value={c('alta')} foot="Não resolvidos" tone={c('alta') ? 'neg' : ''} />
         <Kpi label="Prioridade média" value={c('media')} foot="Não resolvidos" />

@@ -1,8 +1,10 @@
 import { StrictMode, useEffect, useState, useCallback, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import './styles.css';
-import { api, AppCtx, EMPTY_FILTERS } from './lib';
+import { api, AppCtx, EMPTY_FILTERS, STATIC } from './lib';
+import StaticLogin from './pages/StaticLogin';
+import DataSource from './pages/DataSource';
 import Login from './pages/Login';
 import Overview from './pages/Overview';
 import Hotels from './pages/Hotels';
@@ -57,12 +59,13 @@ function App() {
     [user, meta, refreshMeta, filters, setFilters, logout, alertCount]);
 
   if (user === undefined) return <Loading />;
-  if (!user) return <AppCtx.Provider value={ctx}><Login /></AppCtx.Provider>;
+  if (!user) return <AppCtx.Provider value={ctx}>{STATIC ? <StaticLogin /> : <Login />}</AppCtx.Provider>;
   if (!meta) return <Loading text="Carregando dados…" />;
 
+  const Router = STATIC ? HashRouter : BrowserRouter;
   return (
     <AppCtx.Provider value={ctx}>
-      <BrowserRouter>
+      <Router>
         <Routes>
           <Route path="/" element={<Overview />} />
           <Route path="/hoteis" element={<Hotels />} />
@@ -72,12 +75,12 @@ function App() {
           <Route path="/produtos" element={<Products />} />
           <Route path="/inteligencia" element={<Intelligence />} />
           <Route path="/lancamentos" element={<Entries />} />
-          <Route path="/importacao" element={<ImportPage />} />
-          <Route path="/historico" element={<ImportHistory />} />
+          <Route path="/importacao" element={STATIC ? <DataSource /> : <ImportPage />} />
+          <Route path="/historico" element={STATIC ? <Navigate to="/importacao" replace /> : <ImportHistory />} />
           <Route path="/configuracoes" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </BrowserRouter>
+      </Router>
     </AppCtx.Provider>
   );
 }

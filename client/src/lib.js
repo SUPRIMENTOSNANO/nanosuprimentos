@@ -1,6 +1,15 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 
+export const STATIC = import.meta.env.VITE_STATIC === 'true';
+
 export async function api(path, opts = {}) {
+  if (STATIC) {
+    const { handle } = await import('./static/api');
+    try { return await handle(path, opts); } catch (e) {
+      if (e.status === 401 && path !== '/auth/me') window.dispatchEvent(new Event('nano-logout'));
+      throw e;
+    }
+  }
   const res = await fetch(`/api${path}`, {
     credentials: 'same-origin',
     headers: opts.body && !(opts.body instanceof FormData) ? { 'Content-Type': 'application/json' } : undefined,
@@ -69,7 +78,16 @@ export function useFetch(path, deps = []) {
   return { ...state, reload: load };
 }
 
-export function download(path) {
+export async function download(path) {
+  if (STATIC) {
+    const r = await api(path);
+    const url = URL.createObjectURL(r.__download);
+    const a = document.createElement('a');
+    a.href = url; a.download = r.filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    return;
+  }
   const a = document.createElement('a');
   a.href = `/api${path}`;
   a.rel = 'noopener';
@@ -79,4 +97,4 @@ export function download(path) {
 }
 
 export const canEdit = (user) => user && (user.role === 'gestor' || user.role === 'admin');
-export const isAdmin = (user) => user && user.role === 'admin';
+export const isAdmin = (user) => user && (user.role === 'admin' || !!user.static);
