@@ -11,6 +11,39 @@ recalcula os indicadores a cada importação e gera alertas automaticamente.
 
 ---
 
+## Como abrir o sistema
+
+O GitHub guarda o código, mas **não executa** o sistema (o GitHub Pages só publica páginas estáticas, e este sistema precisa de servidor e banco).
+Há dois caminhos a partir deste repositório:
+
+### Opção 1 — Testar agora pelo GitHub (Codespaces)
+
+[![Abrir no GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/SUPRIMENTOSNANO/nanosuprimentos)
+
+1. Clique no botão acima (ou em **Code → Codespaces → Create codespace on main**). Aguarde 2–3 minutos na primeira vez.
+2. No terminal que abrir, crie seu usuário: `npm run create-admin -- admin "Seu Nome"` e digite a senha.
+3. Abra a aba **Portas (Ports)** → porta **3001** → ícone do globo. O sistema abre no navegador; faça login e importe a planilha.
+
+O endereço é privado (só você, logado no GitHub, acessa). Os dados ficam no codespace enquanto ele existir; ele para sozinho
+após 30 min sem uso e é apagado se ficar parado por muito tempo — serve para testar, não para uso diário da equipe.
+Codespaces tem uma cota mensal gratuita na conta pessoal do GitHub; em repositório de organização, o uso pode ser cobrado da organização.
+
+### Opção 2 — Hospedar de verdade (Render, com link fixo para a equipe)
+
+[![Deploy no Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SUPRIMENTOSNANO/nanosuprimentos)
+
+1. Clique no botão, entre no Render com a conta do GitHub e autorize o repositório.
+2. O Render lê o arquivo `render.yaml` e já configura tudo (servidor, disco de 1 GB para o banco, chave de sessão, HTTPS).
+3. Ele pede só **ADMIN_PASSWORD**: digite a senha do primeiro administrador (mín. 8 caracteres, letras e números). O usuário é `admin`.
+4. Clique em **Apply/Deploy**. Em alguns minutos o link `https://nano-suprimentos.onrender.com` (ou parecido) fica disponível.
+5. Entre com `admin` + a senha, vá em **Importação de Dados** e envie a planilha. Crie os usuários da equipe em **Configurações → Usuários**.
+
+Custo: o plano *Starter* com disco persistente custa cerca de US$ 7/mês + US$ 0,25/GB de disco (preços do Render, sujeitos a mudança).
+O plano gratuito **não** serve: ele apaga o banco a cada reinício.
+A cada novo commit na `main`, o Render publica a versão nova automaticamente; os dados no disco são preservados.
+
+---
+
 ## Arquitetura
 
 ```

@@ -1,0 +1,13 @@
+{
+  "name": "Nano Suprimentos",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "npm ci && npm run build",
+  "postStartCommand": "nohup npm start > /tmp/nano.log 2>&1 &",
+  "forwardPorts": [3001],
+  "portsAttributes": {
+    "3001": { "label": "Nano Suprimentos", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] }
+  }
+}
